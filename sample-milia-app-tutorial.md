@@ -1,5 +1,5 @@
- *********************************************************************
-## HOW TO Create a working sample milia application using rails/devise: <i>sample-milia-app</i>
+## HOW TO Create a working application: <i>sample-milia-app</i> 
+### using rails, devise, & milia 
 
  This tutorial is a capture of everything I did to create a sample app for milia.
  There's enough brief comments for anyone to follow step-by-step.
@@ -14,7 +14,6 @@
  you can see an exact copy of the sample on github:
    https://github.com/dsaronin/sample-milia-app
 
- *********************************************************************
 ## FEEDBACK
 
  If you run into difficulties while following the steps here,
@@ -30,7 +29,6 @@
  complexity and difficulty. Trying to make too many changes at once
  is a recipe for difficulty in troubleshooting. Don't expect to get rescued.
 
- *********************************************************************
 ## NOTES
 
  This file isn't fully executable
@@ -52,34 +50,33 @@
     treat this as optional, if you'd like. but at least I know it
     works as a completed app.
 
- *********************************************************************
 ## STEP 0 - PREREQUISITES & EXPECTED BACKGROUND PREPARATION
- *********************************************************************
 
  This background is what I've done on my Ubuntu dev workstation
  so if you want to follow exactly, you'll need similar.
  None of this is necessarily required for milia; only to exactly bring up
  this sample-milia-app.
 
-make sure you have your ssh keys gen'd
+Make sure you have your ssh keys gen'd
 ```
   $ ssh-keygen
 ```
 
-make sure you have some basic packages on your system
+Make sure you have some basic packages on your system
 ```
   $ sudo apt-get install curl git vim vim-gnome
 ```
 
-make sure you've set up a github account, and git globals.
+Make sure you've set up a github account, and git globals on your workstation.
 
-Install RVM on your system; see http://rvm.io for more information and
+Install RVM on your system.
+See http://rvm.io for more information and
 do any adjustments to your .bashrc, etc files as needed,
 ```
   $ \curl -L https://get.rvm.io | bash -s stable
 ```
 
-make sure to install ruby 2.0.0
+Make sure to install ruby 2.0.0
 ```
   $ rvm install 2.0.0
 ```
@@ -115,7 +112,6 @@ export RECAPTCHA_PUBLIC_KEY=6LeYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKpT
 export RECAPTCHA_PRIVATE_KEY=6LeBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBgQBv
 ```
 
-*********************************************************************
 ## STEP 1 - CREATION OF SKELETON APP & REPOSITORY
 
 @GITHUB: create a new repository **\<your-new-app\>** for **\<git-user\>** (you)
@@ -136,11 +132,10 @@ anywhere below where you see **sample-milia-app**, change it to **\<your-new-app
   $ git push -u origin master
 ```
 
- *********************************************************************
 ## STEP 2 - SET UP GEMFILE, BUNDLE INSTALL GEMS
 
 #### change <i>.gitignore</i> to match your development environment:
- I just copy my standard .gitignore from another project,
+ I just copy my standard .gitignore from another project (as in sample below),
  but you can copy mine from sample-milia-app on github.
 ```
   $ cp ../swalapala/.gitignore .
@@ -159,7 +154,7 @@ then, enable rubyracer in Gemfile by de-commenting
   gem 'therubyracer', platforms: :ruby
 ```
 
-finally, ADD the following lines to Gemfile >>>>>>>>>>>>>>>>>>>>>>
+finally, ADD the following lines to Gemfile
 ```
   ruby "2.0.0"   # heroku likes this at the head, as line 2
 
@@ -200,12 +195,10 @@ comment out turbolinks in your Javascript manifest file; we won't need turbolink
   $ bundle install
 ```
 
- *********************************************************************
 ## STEP 3 - PREP APP UI TEMPLATES & CHECK OUT DISPLAYS
 
  _Source for web-app-theme related notes and revisions:_
   http://blog.bryanbibat.net/2011/09/24/starting-a-professional-rails-3-1-app-with-web-app-theme-devise-and-kaminari/
- *********************************************************************
 
 #### Generate home page
 ```
@@ -230,42 +223,49 @@ ADD the root :to => "home#index" within the do..end block
   $ rake db:create
 ```
 
-test by starting server:
+#### test by starting server:
+```
   $ foreman start
+```
 
-CHECK-OUT: at your browser:
+#### CHECK-OUT: at your browser:
+```
   http://localhost:3000/
+```
 you should see an empty template page for home/index
 
-
-******* NOW WE'LL GENERATE A THEME with web-app-theme ********
+### GENERATE A THEME with web-app-theme gem
+```
   $ rails g web_app_theme:theme --engine=haml --theme="red" --app-name="Simple Milia App"
-
-Delete the default layout originally generated
+```
+#### Delete the default layout originally generated
+```
   $ rm app/views/layouts/application.html.erb
-
-CHECK-OUT: 
-stop, restart server
+```
+#### CHECK-OUT: at your browser:
+Stop, restart server; then 
 over at the browser, refresh the page and see the theme and colors for the basic template
-and the template page should come up
+and the template page should come up.
 
-generate some sample text for the page to flesh it out
+#### generate some sample text for the page to flesh it out
+```
   $ rails g web_app_theme:themed home --themed-type=text --theme="red" --engine=haml
 
   $ mv app/views/home/show.html.haml app/views/home/index.html.haml
+```
 
-CHECK-OUT: over at the browser, refresh the page
+#### CHECK-OUT: at your browser: refresh the page
 
-
-STEP 4 - SIMPLE devise SET UP (pre-installing milia)
+## STEP 4 - SIMPLE devise SET UP **(pre-installing milia)**
+```
   $ rails g devise:install
   $ rails g devise user
-
-EDIT: config/environments/development.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-ADD: following AFTER the final config.action_xxxxx stuff >>>>>>>>>>>>>>>>>>>>>>>
-of course, you will want to change your domain, email user_name and password
-to match your actual values!
-
+```
+#### EDIT: _config/environments/development.rb_
+#### ADD: following AFTER the final config.action_xxxxx stuff 
+(of course, you will want to change your domain, email user_name and password
+to match your actual values!)
+```
   # devise says to define default url
   config.action_mailer.default_url_options = { :host => 'localhost:3000' }
 
@@ -283,13 +283,14 @@ to match your actual values!
     :password => "my-password",
     :enable_starttls_auto => true
   }
+```
 
-
-EDIT: config/environments/production.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#### EDIT: _config/environments/production.rb_
 this sample is showing as how it would be if your production server
-is hosted via heroku.com using the SENDGRID plugin for emailing
-ADD: following AFTER the final config.action_xxxxx stuff >>>>>>>>>>>>>>>>>>>>>>
+is hosted via heroku.com using the SENDGRID plugin for emailing.
 
+#### ADD: following AFTER the final config.action_xxxxx stuff
+```
   # devise says to define default url
   config.action_mailer.default_url_options = { :host => 'secure.simple-milia-app.com', :protocol => 'https' }
 
@@ -303,76 +304,85 @@ ADD: following AFTER the final config.action_xxxxx stuff >>>>>>>>>>>>>>>>>>>>>>
     :password       => ENV['SENDGRID_PASSWORD'],
     :domain         => 'heroku.com'
   }
+```
+#### EDIT: _config/environments/test.rb_
 
-EDIT: config/environments/test.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-ADD: following AFTER the final config.action_xxxxx stuff >>>>>>>>>>>>>>>>
+#### ADD: following AFTER the final config.action_xxxxx stuff
+```
   # devise says to define default url
   config.action_mailer.default_url_options = { :host => "www.example.com" }
-
-set up scopes for devise
-EDIT: app/models/user.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+```
+#### set up scopes for devise
+#### EDIT: _app/models/user.rb_
 add confirmable to line 4
+```
   devise :database_authenticatable, :registerable, :confirmable,
-
-EDIT: db/migrate/xxxxxxx_devise_create_users.rb >>>>>>>>>>>>>>>>>>>>>>>>>
+```
+#### EDIT: <i>db/migrate/xxxxxxx_devise_create_users.rb</i>
 uncomment the confirmable section, it will then look as follows:
-
+```
       ## Confirmable
       t.string   :confirmation_token
       t.datetime :confirmed_at
       t.datetime :confirmation_sent_at
       t.string   :unconfirmed_email # Only if using reconfirmable
-
+```
 and uncomment the confirmation_token index line
+```
     add_index :users, :confirmation_token,   :unique => true
+```
 
-
-EDIT: config/initializers/devise.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#### EDIT: _config/initializers/devise.rb_
 change mailer_sender to be your from: email address
+```
   config.mailer_sender = "my-email@simple-milia-app.com"
-
-locate and uncomment the following lines:
+```
+OPTIONAL: locate and uncomment the following lines (in various places):
+```
   config.pepper = '46f2....'
   config.confirmation_keys = [ :email ]
   config.email_regexp = /\A[^@]+@[^@]+\z/
+```
 
-
-run the migration
+#### run the migration
+```
   $ rake db:migrate
-
-CHECK-OUT: check things out at browser before proceeding
-stop/restart foreman
+```
+#### CHECK-OUT: check things out at browser before proceeding
+stop/restart foreman: 
 ^c stops foreman; foreman start  restarts it; F5 refreshes the browser page
 
-customize login screen
-generate the sign-in/sign-out layout:
-
+### customize login screen
+#### generate the sign-in/sign-out layout:
+```
   $ rails g web_app_theme:theme sign --layout-type=sign --theme="red" --engine=haml --app-name="Simple Milia App"
+```
+#### EDIT: _config/application.rb_
+_NOTE: please see details and cautions at:_ http://guides.rubyonrails.org/asset_pipeline.html
+_Section 4.1 Precompiling Assets_
 
-EDIT: config/application.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-NOTE: please see details and cautions at: 
-      http://guides.rubyonrails.org/asset_pipeline.html
-      Section 4.1 Precompiling Assets
-
-uncomment the config.time_zone line and set it to your timezone
+#### uncomment the config.time_zone line and set it to your timezone
+```
     config.time_zone = 'Pacific Time (US & Canada)'
-
-IF: you will be deploying production on heroku, then
-ADD: following AFTER the config.time_zone line >>>>>>>>>>>>>>>>>>>>>>>>>>>
+```
+### IF: you will be deploying production on heroku, then
+#### ADD: following AFTER the config.time_zone line >>>>>>>>>>>>>>>>>>>>>>>>>>>
+```
     #  For faster asset precompiles, you can partially load your application. 
     #  In that case, templates cannot see application objects or methods. 
     #  Heroku requires this to be false.
     config.assets.initialize_on_precompile = false
-
-change the layout for sign-in/sign-up
+```
+#### change the layout for sign-in/sign-up
 by adding the following into the class .... end block
-
+```
   config.to_prepare do
     Devise::SessionsController.layout "sign"
     Devise::RegistrationsController.layout "sign"
     Devise::ConfirmationsController.layout "sign"
   end
-
+```
+### Preparing the sign in/up/out etc views
  if we use devise to gen the views, they'll be genned in erb and 
  a different format from the layout style we're using.
  instead, get the three files from simple-milia-app on github
@@ -380,84 +390,101 @@ by adding the following into the class .... end block
  the easiest way to do that is to simply copy the entire
  milia doc/devise directory 
 
-  # USE:  app/views/devise/sessions/new.html.haml
-  # USE:  app/views/devise/registrations/new.html.haml
-  # USE:  app/views/devise/confirmations/new.html.haml
+  ##### USE:  app/views/devise/sessions/new.html.haml
+  ##### USE:  app/views/devise/registrations/new.html.haml
+  ##### USE:  app/views/devise/confirmations/new.html.haml
 
- CHECK-OUT: 
+#### CHECK-OUT at browser:
+``` 
    http://localhost:3000/users/sign_in
- to view the sign-in form
+```
+ to view the sign-in form; 
  then click SIGN UP and view the sign-up form 
 
- EDIT: app/controllers/application_controller.rb  >>>>>>>>>>>>>>>>>>>>>
- NOTE: this line is only for the basic devise (no milia) version;
- we will later uncomment or remove this line when we install milia
- ADD following lines immediately after line 4 protect_from_forgery ...
+### EDIT: <i>app/controllers/application_controller.rb</i>
+
+ _NOTE: this line is only for the basic devise (no milia) version;
+ we will later uncomment or remove this line when we install milia_
+
+#### ADD following lines immediately after line 4 protect_from_forgery ...
+```
   before_action :authenticate_user!
-
-EDIT: app/controllers/home_controller.rb
-ADD immediately after line 1 class HomeController 
+```
+### EDIT: <i>app/controllers/home_controller.rb</i>
+#### ADD immediately after line 1 class HomeController 
+```
   skip_before_action :authenticate_user!, :only => [ :index ]
+```
 
- *********************************************************************
- STEP 4 - TEST devise SIGN UP, ACTIVATION, SIGN IN, SIGN OUT
- *********************************************************************
+## STEP 4 - TEST devise SIGN UP, ACTIVATION, SIGN IN, SIGN OUT
+
  NOTE: we will later DELETE all users added in this manner BEFORE we
  install milia. Reason is because currently there is no tenanting.
  DO NOT TRY TO LATER MANUALLY ATTEMPT TO CONVERT THESE INITIAL USERS
  TO A TENANTING MODEL: it is poor software practice to do that.
- you are just testing and verifying that we've got devise up and enabled.
- *********************************************************************
+ you need to be testing and verifying that we've got devise up and enabled 
+ by using the devise-based sign up, confirm, sign in process.
 
- CHECK-OUT: 
- sign up as a new user, 
- the log file will show that an email was sent 
+
+#### CHECK-OUT: 
+* sign up as a new user, 
+* the log file will show that an email was sent 
  together with the activation code & URL
  and if your email/password are correct, an email should have been sent as well!
- copy & paste this address as-is into the browser address area & go to it to activate
- it will take you to a sign in screen; sign in
- REFRESH index page (to refresh the logout validity token)
- sign out
- sign in again as the user
+* copy & paste this address as-is into the browser address area & go to it to activate
+* it will take you to a sign in screen; sign in
+* REFRESH index page (to refresh the logout validity token)
+* sign out
+* sign in again as the user
 
- *********************************************************************
- STEP 5 - adding in milia and making multi-tenantable
- *********************************************************************
- remove any users created above in STEP 4
- start the rails console
+## STEP 5 - adding in milia and making multi-tenantable
+
+### remove any users created above in STEP 4
+### start the rails console
+```
   $ rail c
     > User.all.each{|x| x.destroy}
     > exit
-
-rollback the initial migration (because we'll be changing it slightly)
+```
+#### rollback the initial migration (because we'll be changing it slightly)
+```
   $ rake db:rollback
-
- Milia expects a user session, so please set one up
- EDIT: Gemfile
- ADD
+```
+### Milia expects a user session, so please set one up
+#### EDIT: _Gemfile_
+#### ADD
+```
   gem 'activerecord-session_store', github: 'rails/activerecord-session_store'
-
-BUNDLE install to get the new gems
+```
+#### BUNDLE install to get the new gems
+```
   $ bundle install
+```
 
-now generate the session migration
+#### now generate the session migration
+```
   $ rails g active_record:session_migration
-
-EDIT: db/migrate/xxxxxxx_devise_create_users.rb >>>>>>>>>>>>>>>>>>>>>>>>>
-add above the t.timestamps line:
+```
+### EDIT: <i>db/migrate/xxxxxxx_devise_create_users.rb</i>
+#### add above the t.timestamps line:
+```
     t.references :tenant
-
-generate the tenant migration
+```
+#### generate the tenant migration
+```
   $ rails g model tenant tenant:references name:string:index
-
-generate the tenants_users join table migration
+```
+#### generate the tenants_users join table migration
+```
   $ rails g migration CreateTenantsUsersJoinTable tenants users
+```
 
-EDIT: db/migrate/20131119092046_create_tenants_users_join_table.rb >>>>>>>>>>
+### EDIT: <i>db/migrate/20131119092046_create_tenants_users_join_table.rb</i>
 then uncomment the first index line as follows:
+```
       t.index [:tenant_id, :user_id]
-
- EDIT: app/controllers/application_controller.rb  >>>>>>>>>>>>>>>>>>>>>
+```
+### EDIT: <i>app/controllers/application_controller.rb</i>
  NOTE: before all tenanted controllers,  you MUST HAVE a 
      before_action :authenticate_tenant!
  It is best to have it at the start of your application_controller
@@ -476,7 +503,7 @@ ADD following lines immediately after that: >>>>>>>>>>>>>>>>>>>>>>>>>>
 # milia defines a default max_tenants, invalid_tenant exception handling
 # but you can override if you wish to handle directly
 
-EDIT: config/routes.rb  >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+EDIT: <i>config/routes.rb</i>
 ADD the :controllers clause to the existing devise_for :users  :
   devise_for :users, :controllers => { 
     :registrations => "milia/registrations",
@@ -485,16 +512,17 @@ ADD the :controllers clause to the existing devise_for :users  :
   }
 
 
-EDIT: app/models/user.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+EDIT: <i>app/models/user.rb</i>
 ADD after the class User line:
     acts_as_universal_and_determines_account
 
 
-EDIT: app/models/tenant.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+EDIT: <i>app/models/tenant.rb</i>
 DELETE
   belongs_to  :tenant
 
-ADD after the class Tenant line: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+ADD after the class Tenant line:
+```
     acts_as_universal_and_determines_tenant
 
   def self.create_new_tenant(params)
@@ -533,8 +561,8 @@ ADD after the class Tenant line: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
       #  StartupJob.queue_startup( tenant, user, other )
       # any special seeding required for a new organizational tenant
     end
-
-EDIT: app/controllers/home_controller.rb
+```
+### EDIT: <i>app/controllers/home_controller.rb</i>
 CHANGE skip_authenticate_user! to skip_authenticate_tenant!
   skip_before_action :authenticate_tenant!, :only => [ :index ]
 
@@ -542,6 +570,7 @@ REPLACE the empty def index ... end with following ADD:
 this will give you improved handling for letting user know
 what is expected. If you want to have a welcome page for
 signed in users, uncomment the redirect_to line, etc.
+```
   def index
     if user_signed_in?
 
@@ -558,7 +587,7 @@ signed in users, uncomment the redirect_to line, etc.
     end   # if logged in .. else first time
 
   end
-
+```
 run the migration
   $ rake db:migrate
 
@@ -572,7 +601,7 @@ run the migration
      :coupon => { :coupon => <string> } 
  which can also be blank.
 
- OPTIONAL: edit config/application.rb and add the following to alter
+ OPTIONAL: edit config/application.rb</i> and add the following to alter
  default behavior for handling strong_parameters in Rails
  see: https://github.com/rails/strong_parameters#handling-of-unpermitted-keys
  choose one of the two options: :raise OR :log
