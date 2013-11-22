@@ -11,4 +11,4 @@ Access it in your Gemfile:
 ## Available tutorials & documentation
 
 * README.md is always your latest of essential information. Sometimes I will update the README without genning a new gem.
-* sample-milia-app tutorial & step-by-step build instructions
+* sample-milia-app tutorial & step-by-step build instructions [click here](https://github.com/dsaronin/milia/wiki/sample-milia-app-tutorial)
