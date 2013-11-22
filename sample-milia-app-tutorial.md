@@ -16,13 +16,13 @@
    https://github.com/dsaronin/sample-milia-app
 
  *********************************************************************
- ## FEEDBACK
+## FEEDBACK
  *********************************************************************
  If you run into difficulties while following the steps here,
  please be sure to reference the LINE NUMBER or SECTION of the point at which
  had a problem, as well as any output from that step.
 
- ### BUT (caveat)
+### BUT (caveat)
 
  if you've gone commando and have been making changes & enhancements OR
  have been trying to roll out a full app, you're more or less on your
@@ -32,7 +32,7 @@
  is a recipe for difficulty in troubleshooting. Don't expect to get rescued.
 
  *********************************************************************
- ## NOTES
+## NOTES
  *********************************************************************
  This file isn't fully executable
  as a shell script. There are just too many things you'll have to
@@ -57,7 +57,7 @@
     works as a completed app.
 
  *********************************************************************
- ## STEP 0 - PREREQUISITES & EXPECTED BACKGROUND PREPARATION
+## STEP 0 - PREREQUISITES & EXPECTED BACKGROUND PREPARATION
  *********************************************************************
 
  This background is what I've done on my Ubuntu dev workstation
@@ -101,28 +101,31 @@ install rails (latest version)
   $ gem install rails
 ```
 
-OPTIONAL -- get ready for heroku
-set up a heroku account at: heroku.com
-install heroku toolbelt: heroku, foreman 
+### OPTIONAL -- get ready for using heroku
+* set up a heroku account at: http://heroku.com
+* install heroku toolbelt: heroku, foreman
+```
   $ wget -qO- https://toolbelt.heroku.com/install-ubuntu.sh | sh
   $ heroku login
+```
 
-set environment variable for later Procfile and later recaptcha
-I put them in .bashrc
+set environment variable for later Procfile and later recaptcha usage;
+I put them in .bashrc.
+```
 export PORT=3000
 export RACK_ENV=development
 # OPTIONAL: recaptcha keys
 export RECAPTCHA_PUBLIC_KEY=6LeYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKpT
 export RECAPTCHA_PRIVATE_KEY=6LeBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBgQBv
-
+```
 
 *********************************************************************
-STEP 1 - CREATION OF SKELETON APP & REPOSITORY
+## STEP 1 - CREATION OF SKELETON APP & REPOSITORY
 *********************************************************************
 
-GITHUB: create a new repository <your-new-app> for <git-user> (you)
-anywhere below where you see "sample-milia-app", change it to <your-new-app>
-
+@GITHUB: create a new repository **<your-new-app>** for **<git-user>** (you)
+anywhere below where you see **sample-milia-app**, change it to **<your-new-app>**.
+```
   $ cd projectspace   # if not there already
 
   $ rails new sample-milia-app
@@ -136,27 +139,34 @@ anywhere below where you see "sample-milia-app", change it to <your-new-app>
   $ git commit -am 'initial commit'
   $ git remote add origin git@github.com:<git-user>/sample-milia-app.git
   $ git push -u origin master
-
+```
 
  *********************************************************************
- STEP 2 - SET UP GEMFILE, BUNDLE INSTALL GEMS
+## STEP 2 - SET UP GEMFILE, BUNDLE INSTALL GEMS
  *********************************************************************
- change .gitignore to match your development environment
- I just copy my standard .gitignore from another project
+
+change .gitignore to match your development environment:
+ I just copy my standard .gitignore from another project,
  but you can copy mine from sample-milia-app on github.
+```
   $ cp ../swalapala/.gitignore .
+```
 
-EDIT Gemfile >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#### EDIT _Gemfile_
+```
   $ vim Gemfile
-
+```
 First, comment OUT the turbolinks gem
+```
   # gem 'turbolinks'
-
+```
 then, enable rubyracer in Gemfile by de-commenting
+```
   gem 'therubyracer', platforms: :ruby
+```
 
 finally, ADD the following lines to Gemfile >>>>>>>>>>>>>>>>>>>>>>
-
+```
   ruby "2.0.0"   # heroku likes this at the head, as line 2
 
   # =========================================================
@@ -183,40 +193,48 @@ finally, ADD the following lines to Gemfile >>>>>>>>>>>>>>>>>>>>>>
   # recaptcha is optional and configured by config.use_recaptcha in milia initializer
   # default is true; if you change it to false, comment out the line below
   gem 'recaptcha', :require => "recaptcha/rails"
+```
+#### EDIT: <i>app/assets/javascripts/application.js</i>
 
- EDIT: app/assets/javascripts/application.js >>>>>>>>>>>>>>>>>>>>>>>>
- comment out turbolinks in your Javascript manifest file 
- we won't need turbolinks for this simple sample.
+comment out turbolinks in your Javascript manifest file; we won't need turbolinks for this simple sample.
+```
   //  require turbolinks to 
+```
 
-BUNDLE install all the gems
+#### BUNDLE install all the gems
+```
   $ bundle install
+```
 
  *********************************************************************
- STEP 3 - PREP APP UI TEMPLATES & CHECK OUT DISPLAYS
+## STEP 3 - PREP APP UI TEMPLATES & CHECK OUT DISPLAYS
  *********************************************************************
- Source for web-app-theme notes and revisions:
+ _Source for web-app-theme notes and revisions:_
   http://blog.bryanbibat.net/2011/09/24/starting-a-professional-rails-3-1-app-with-web-app-theme-devise-and-kaminari/
  *********************************************************************
 
-Generate home page
+#### Generate home page
+```
   $ rails g controller home index
- 
-remove default Rails index page
+```
+#### remove default Rails index page
+```
   $ rm public/index.html
-
-EDIT the config/routes.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+```
+#### EDIT <i>config/routes.rb</i>
 ADD the root :to => "home#index" within the do..end block 
-
+```
     SampleMiliaApp::Application.routes.draw do
 
       root :to => "home#index"
 
     end
+```
 
-
-create the database
+#### create the database
+```
   $ rake db:create
+```
 
 test by starting server:
   $ foreman start
