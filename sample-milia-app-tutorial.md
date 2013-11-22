@@ -366,7 +366,7 @@ _Section 4.1 Precompiling Assets_
     config.time_zone = 'Pacific Time (US & Canada)'
 ```
 ### IF: you will be deploying production on heroku, then
-#### ADD: following AFTER the config.time_zone line >>>>>>>>>>>>>>>>>>>>>>>>>>>
+#### ADD: following AFTER the config.time_zone line
 ```
     #  For faster asset precompiles, you can partially load your application. 
     #  In that case, templates cannot see application objects or methods. 
@@ -390,9 +390,9 @@ by adding the following into the class .... end block
  the easiest way to do that is to simply copy the entire
  milia doc/devise directory 
 
-  ##### USE:  app/views/devise/sessions/new.html.haml
-  ##### USE:  app/views/devise/registrations/new.html.haml
-  ##### USE:  app/views/devise/confirmations/new.html.haml
+* USE:  app/views/devise/sessions/new.html.haml
+* USE:  app/views/devise/registrations/new.html.haml
+* USE:  app/views/devise/confirmations/new.html.haml
 
 #### CHECK-OUT at browser:
 ``` 
