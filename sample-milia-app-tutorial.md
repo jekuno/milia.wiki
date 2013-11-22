@@ -485,43 +485,50 @@ then uncomment the first index line as follows:
       t.index [:tenant_id, :user_id]
 ```
 ### EDIT: <i>app/controllers/application_controller.rb</i>
- NOTE: before all tenanted controllers,  you MUST HAVE a 
+ NOTE: before all tenanted controllers, **you MUST HAVE** a 
+```
      before_action :authenticate_tenant!
+```
  It is best to have it at the start of your application_controller
  If you happen to have any general universal access controllers,
  then you can place at the top of those specific controllers:
+```
      skip_before_action :authenticate_tenant!, :only => [ <action name>  ]
-
- CHANGE: comment authenticate_user! line to authenticate_tenant!
+```
+#### CHANGE: the authenticate_user! line to authenticate_tenant!
  (make it look like the statement below)
+```
   before_action :authenticate_tenant!   # authenticates user and sets up tenant
-
-ADD following lines immediately after that: >>>>>>>>>>>>>>>>>>>>>>>>>>
-
+```
+#### ADD following lines immediately after that:
+```
   rescue_from ::Milia::Control::MaxTenantExceeded, :with => :max_tenants
   rescue_from ::Milia::Control::InvalidTenantAccess, :with => :invalid_tenant
 # milia defines a default max_tenants, invalid_tenant exception handling
 # but you can override if you wish to handle directly
-
-EDIT: <i>config/routes.rb</i>
-ADD the :controllers clause to the existing devise_for :users  :
+```
+### EDIT: <i>config/routes.rb</i>
+#### ADD the :controllers clause to the existing devise_for :users
+```
   devise_for :users, :controllers => { 
     :registrations => "milia/registrations",
     :sessions => "milia/sessions", 
     :confirmations => "milia/confirmations" 
   }
+```
 
-
-EDIT: <i>app/models/user.rb</i>
-ADD after the class User line:
+### EDIT: <i>app/models/user.rb</i>
+#### ADD after the class User line:
+```
     acts_as_universal_and_determines_account
+```
 
-
-EDIT: <i>app/models/tenant.rb</i>
-DELETE
+### EDIT: <i>app/models/tenant.rb</i>
+#### DELETE
+```
   belongs_to  :tenant
-
-ADD after the class Tenant line:
+```
+#### ADD after the class Tenant line:
 ```
     acts_as_universal_and_determines_tenant
 
@@ -563,10 +570,12 @@ ADD after the class Tenant line:
     end
 ```
 ### EDIT: <i>app/controllers/home_controller.rb</i>
-CHANGE skip_authenticate_user! to skip_authenticate_tenant!
+#### CHANGE skip_authenticate_user! to skip_authenticate_tenant!
+```
   skip_before_action :authenticate_tenant!, :only => [ :index ]
+```
 
-REPLACE the empty def index ... end with following ADD:
+#### REPLACE the empty def index ... end with following ADD:
 this will give you improved handling for letting user know
 what is expected. If you want to have a welcome page for
 signed in users, uncomment the redirect_to line, etc.
@@ -588,27 +597,35 @@ signed in users, uncomment the redirect_to line, etc.
 
   end
 ```
-run the migration
+#### run the migration
+```
   $ rake db:migrate
+```
 
- config/initializers/milia.rb now supported for config parameters
- OPTIONAL: change milia configuration options
- copy doc/milia-initializer.rb to config/initializers/
- then edit values as appropriate
+### config/initializers/milia.rb now supported for config parameters
+#### OPTIONAL: change milia configuration options
+To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia.rb</i>
+#### edit values as appropriate.
 
  NOTE: if Milia.use_coupon is true (default configuration option), 
  then your sign up form MUST return a parameter 
+```
      :coupon => { :coupon => <string> } 
+```
  which can also be blank.
 
- OPTIONAL: edit config/application.rb</i> and add the following to alter
+### OPTIONAL: edit <i>config/application.rb</i> and add the following to alter
  default behavior for handling strong_parameters in Rails
  see: https://github.com/rails/strong_parameters#handling-of-unpermitted-keys
  choose one of the two options: :raise OR :log
+```
  ActionController::Parameters.action_on_unpermitted_parameters = :raise | :log
-
-CHECK-OUT: restart foreman and check out at your browser:
+```
+### CHECK-OUT: restart foreman and check out at your browser:
+```
   http://localhost:3000/
-click sign up to sign up a new account, get confirmation email (or view in log)
-activate the new account, sign in, sign out, etc.
-AFTER signing in, click invite member to invite another member to the organization
+```
+* click sign up to sign up a new account
+* get confirmation email (or view in log)
+* activate the new account, sign in, sign out, etc.
+* AFTER signing in, click invite member to invite another member to the organization (coming real soon to the instructions!)
