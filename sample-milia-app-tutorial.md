@@ -1,6 +1,5 @@
  *********************************************************************
 ## HOW TO Create a working sample milia application using rails/devise: <i>sample-milia-app</i>
- *********************************************************************
 
  This tutorial is a capture of everything I did to create a sample app for milia.
  There's enough brief comments for anyone to follow step-by-step.
@@ -17,7 +16,7 @@
 
  *********************************************************************
 ## FEEDBACK
- *********************************************************************
+
  If you run into difficulties while following the steps here,
  please be sure to reference the LINE NUMBER or SECTION of the point at which
  had a problem, as well as any output from that step.
@@ -33,7 +32,7 @@
 
  *********************************************************************
 ## NOTES
- *********************************************************************
+
  This file isn't fully executable
  as a shell script. There are just too many things you'll have to
  to do to help things along.
@@ -44,15 +43,12 @@
     in either case, don't type the prompt as part of the command!
  2. I've bracketed groups of text to be edited/added to a file
     with the following style:
-    # EDIT: <path/filename> >>>>>>>>>>>>
+    #### EDIT: \<path/filename\>
       things to do &/or edit or add
-    # ADD:  stuff to add follows
+    #### ADD:  stuff to add follows
       things to add
-    #<<< ADD  <<<<<<<<<<<<<<<<<<<<<<<<<<  up to here
-      maybe some more edit stuff
-    #<<< EDIT <<<<<<<<<<<<<<<<<<<<<<<<<<  up to here
  3. follow everything exactly in the order given
- 4. there's non-milia related stuff if you'll be using heroku to host;
+ 4. there's non-milia related stuff, if you'll be using heroku to host;
     treat this as optional, if you'd like. but at least I know it
     works as a completed app.
 
@@ -121,10 +117,9 @@ export RECAPTCHA_PRIVATE_KEY=6LeBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBgQBv
 
 *********************************************************************
 ## STEP 1 - CREATION OF SKELETON APP & REPOSITORY
-*********************************************************************
 
-@GITHUB: create a new repository **<your-new-app>** for **<git-user>** (you)
-anywhere below where you see **sample-milia-app**, change it to **<your-new-app>**.
+@GITHUB: create a new repository **\<your-new-app\>** for **\<git-user\>** (you)
+anywhere below where you see **sample-milia-app**, change it to **\<your-new-app\>**.
 ```
   $ cd projectspace   # if not there already
 
@@ -143,9 +138,8 @@ anywhere below where you see **sample-milia-app**, change it to **<your-new-app>
 
  *********************************************************************
 ## STEP 2 - SET UP GEMFILE, BUNDLE INSTALL GEMS
- *********************************************************************
 
-change .gitignore to match your development environment:
+#### change <i>.gitignore</i> to match your development environment:
  I just copy my standard .gitignore from another project,
  but you can copy mine from sample-milia-app on github.
 ```
@@ -208,8 +202,8 @@ comment out turbolinks in your Javascript manifest file; we won't need turbolink
 
  *********************************************************************
 ## STEP 3 - PREP APP UI TEMPLATES & CHECK OUT DISPLAYS
- *********************************************************************
- _Source for web-app-theme notes and revisions:_
+
+ _Source for web-app-theme related notes and revisions:_
   http://blog.bryanbibat.net/2011/09/24/starting-a-professional-rails-3-1-app-with-web-app-theme-devise-and-kaminari/
  *********************************************************************
 
