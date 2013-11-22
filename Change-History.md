@@ -1,3 +1,12 @@
+### milia 1.0.0 (beta) 21-Nov-2013
+* updated to Rails 4.0.1
+* updated to Devise 3.2.1
+* streamlined user changes to application_controller.rb by moving them into control.rb and having milia include within ActionController
+* moved authenticate_tenant! into that group as well
+* added configurable options to milia for recaptcha, airbrake, coupon usage
+* added a full step-by-step tutorial to build a working rails/devise/milia app
+* added skip_before_action :authenticate_tenant! for devise registrations, sessions, and confirmations controllers.
+
 ### milia 0.3.38 10-June-2013
 * updated to Rails 3.2.13
 * updated shoulda
