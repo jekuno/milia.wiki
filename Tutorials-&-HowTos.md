@@ -5,7 +5,7 @@ Welcome to the milia wiki!
 Access it in your Gemfile:
 
 ```
-   gem 'milia', :git => 'git://github.com/dsaronin/milia.git', :branch => 'newdev'
+   gem 'milia', :git => 'git://github.com/dsaronin/milia.git', :branch => 'v1.0.0-beta-1'
 ```
 
 ## Available tutorials & documentation
