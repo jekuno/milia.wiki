@@ -1,4 +1,6 @@
 ### milia 1.0.0 (beta) 21-Nov-2013
+access this on branch: v1.0.0-beta-1 
+
 * updated to Rails 4.0.1
 * updated to Devise 3.2.1
 * streamlined user changes to application_controller.rb by moving them into control.rb and having milia include within ActionController
