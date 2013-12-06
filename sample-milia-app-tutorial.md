@@ -641,20 +641,27 @@ To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia
 * activate the new account, sign in, sign out, etc.
 
 ## STEP 6 - adding a tenanted members table, then inviting a member
-# remove any users, and tenants created above in STEP 5
-# start the rails console
-  $ rail c
+
+#### REMOVE any users, and tenants created above in STEP 5
+Using the rails console:
+```
+  $ rails c
     > User.all.each{|x| x.destroy}
     > Tenant.all.each{|x| x.destroy}
     > exit
+```
 
+#### GENERATE some type of tenanted member table:
+```
+  $ rails g resource member tenant:references user:references first_name:string last_name:string 
+```
 
-  $ rails g resource member tenant:references user:references first_name:string last_name:string favorite_color:string
-
-# ADD to app/models/tenant.rb
+#### ADD to _app/models/tenant.rb_
+```
   has_many :members, dependent: :destroy
-
-# EDIT self.tenant_signup method
+```
+#### EDIT self.tenant_signup method and insert the Member.create_org_admin line
+```
   # ------------------------------------------------------------------------
     def self.tenant_signup(user, tenant, other = nil)
       #  StartupJob.queue_startup( tenant, user, other )
@@ -662,18 +669,18 @@ To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia
 
       Member.create_org_admin(user)
     end
+```
 
-
-# EDIT app/models/user.rb >>>>>>>>>>>>>>>>>>>>
-# ADD
+#### EDIT _app/models/user.rb_
+#### ADD
+```
     has_one :member, :dependent => :destroy
-#<<<< EDIT <<<<<<<<<<<<<<<<<
+```
 
-
-
-# EDIT app/models/member.rb
-# REMOVE belongs_to :tenant
-# ADD
+#### EDIT app/models/member.rb
+#### REMOVE belongs_to :tenant
+#### ADD
+```ruby
   acts_as_tenant
 
   DEFAULT_ADMIN = {
@@ -696,9 +703,10 @@ To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia
     return new_member
       
   end
+```
 
-
-# EDIT:  app/views/members/new.html.haml >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#### EDIT:  _app/views/members/new.html.haml_
+```ruby
 %h1 Simple Milia App
 .block#block-signup
   %h2 Invite a new member into #{@org_name}
@@ -739,11 +747,11 @@ To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia
         %button.button{ :type => "submit" }
           = image_tag "web-app-theme/icons/key.png"
           Create user and invite
-#<<<< ADD  <<<<<<<<<<<<<<<<<
-#<<<< EDIT <<<<<<<<<<<<<<<<<
+```
 
-# EDIT app/controllers/application_controller.rb
-# ADD:
+#### EDIT <i>app/controllers/application_controller.rb</i>
+#### ADD:
+```ruby
   before_action  :prep_org_name
 
 private
@@ -756,32 +764,34 @@ private
     )
 
   end
+```
 
-# EDIT app/views/layouts/application.rb >>>>>>>>>>>>>>>>>>>>
-# the following is not a requirement, but serves to show
-# how to handle tenanted sign ins and welcome pages
-# replaces the two instances of "Simple Milia App" with 
-# (everything bewtween the quotes but not including the quotes):
-# "= @org_name", make the results look like the two lines below
+#### EDIT <i>app/views/layouts/application.rb</i>
 
+The following is not a requirement, but serves to show
+how to handle tenanted sign ins and welcome pages
+replaces the two instances of "Simple Milia App" with 
+(everything between the quotes but not including the quotes):
+"= @org_name", make the results look like the two lines below
+```
   %title= @org_name
 
   = link_to @org_name, "/"
+```
 
-# make changes to layout for invite member; change the portion 
-# with the "sign_up" link to look like the following:
+#### make changes to layout for invite member; change the portion 
+with the "sign_up" link to look like the following:
+```ruby
               %li
                 - if user_signed_in?
                   = link_to t("web-app-theme.invite", :default => "Invite member"), new_member_path
                 - else
                   = link_to( t("web-app-theme.signup", :default => "Sign up"), new_user_registration_path )
+```
 
-#<<<< EDIT <<<<<<<<<<<<<<<<<
-
-# EDIT: app/controllers/members_controller.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-
-# ADD after the class line: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-
+#### EDIT: <i>app/controllers/members_controller.rb</i>
+#### ADD after the class line:
+```ruby
   layout  "sign", :only => [:new, :edit, :create]
 
   def new()
@@ -814,3 +824,13 @@ private
   def user_params()
     params.require(:user).permit(:email, :password, :password_confirmation)
   end
+```
+
+### RUN the migration
+  $ rake db:migrate
+
+### CHECK-OUT: check things out at browser before proceeding
+##### stop/restart foreman
+* you will have to first sign-up, confirm, then you can invite_member
+* sign-out, confirm new member, etc
+
