@@ -5,6 +5,10 @@
  There's enough brief comments for anyone to follow step-by-step.
  It is based on my dev environment which is Ubuntu 13.10 on a PC. YMMV.
 
+This tutorial is based on milia version v1.0.0-beta-1 (latest is beta-2), so you 
+probably should also reference the current doc/sample.sh (my running notes when
+testing the sample-milia-app) for any changes or latest info!
+
  The "app" itself is merely a simple barebones structure to display
  an index page, require sign-in to do anything else, has a sign-up
  page for starting a new organization (ie tenant), a way to send
