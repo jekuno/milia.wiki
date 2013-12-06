@@ -18,6 +18,21 @@ _testing the sample-milia-app) for any changes or latest info!_
  you can see an exact copy of the sample on github:
    https://github.com/dsaronin/sample-milia-app
 
+## Resources
+
+* doc/sample.sh -- will ALWAYS be the most recent of my notes for creating a sample app
+    (for example in the edge branch: "newdev")
+* github.com/milia/wiki/sample-milia-app-tutorial (this document)
+    this should be the same as the sample.sh doc for the current
+    stable release (or latest beta version); but markdown formatted
+    https://github.com/dsaronin/milia/wiki/sample-milia-app-tutorial
+* milia README:
+    - this will be the knowledgable programmer's digest of the essentials
+    - thus it won't cover some of the intricacies of actually
+      implementing milia: either the tutorial or sample.sh will do that
+    - if you're a first time milia implementer, please use both the 
+      README and either of the two above documents for assistance: it will save you time.
+
 ## FEEDBACK
 
  If you run into difficulties while following the steps here,
@@ -142,7 +157,7 @@ anywhere below where you see **sample-milia-app**, change it to **\<your-new-app
  I just copy my standard .gitignore from another project (as in sample below),
  but you can copy mine from sample-milia-app on github.
 ```
-  $ cp ../swalapala/.gitignore .
+  $ cp ../<somewhere else>/.gitignore .
 ```
 
 #### EDIT _Gemfile_
@@ -181,7 +196,7 @@ finally, ADD the following lines to Gemfile
 
   gem 'web-app-theme', :git => 'git://github.com/dsaronin/web-app-theme.git'
   gem 'devise', '~>3.2'
-  gem 'milia', :git => 'git://github.com/dsaronin/milia.git', :branch => 'v1.0.0-beta-1'
+  gem 'milia', :git => 'git://github.com/dsaronin/milia.git', :branch => 'v1.0.0-beta-2'
 
   # recaptcha is optional and configured by config.use_recaptcha in milia initializer
   # default is true; if you change it to false, comment out the line below
@@ -246,10 +261,6 @@ you should see an empty template page for home/index
 ```
   $ rm app/views/layouts/application.html.erb
 ```
-#### CHECK-OUT: at your browser:
-Stop, restart server; then 
-over at the browser, refresh the page and see the theme and colors for the basic template
-and the template page should come up.
 
 #### generate some sample text for the page to flesh it out
 ```
@@ -257,8 +268,6 @@ and the template page should come up.
 
   $ mv app/views/home/show.html.haml app/views/home/index.html.haml
 ```
-
-#### CHECK-OUT: at your browser: refresh the page
 
 ## STEP 4 - SIMPLE devise SET UP **(pre-installing milia)**
 ```
@@ -384,26 +393,16 @@ by adding the following into the class .... end block
     Devise::SessionsController.layout "sign"
     Devise::RegistrationsController.layout "sign"
     Devise::ConfirmationsController.layout "sign"
-  end
+    Devise::PasswordsController.layout "sign"
+   end
 ```
 ### Preparing the sign in/up/out etc views
  if we use devise to gen the views, they'll be genned in erb and 
  a different format from the layout style we're using.
- instead, get the three files from simple-milia-app on github
- and put them in similarly names paths in your app:
- the easiest way to do that is to simply copy the entire
- milia doc/devise directory 
-
-* USE:  app/views/devise/sessions/new.html.haml
-* USE:  app/views/devise/registrations/new.html.haml
-* USE:  app/views/devise/confirmations/new.html.haml
-
-#### CHECK-OUT at browser:
-``` 
-   http://localhost:3000/users/sign_in
+ my web_app_theme has a generator to gen them automagically
 ```
- to view the sign-in form; 
- then click SIGN UP and view the sign-up form 
+  $ rails g web_app_theme:devise
+```
 
 ### EDIT: <i>app/controllers/application_controller.rb</i>
 
@@ -428,7 +427,6 @@ by adding the following into the class .... end block
  TO A TENANTING MODEL: it is poor software practice to do that.
  you need to be testing and verifying that we've got devise up and enabled 
  by using the devise-based sign up, confirm, sign in process.
-
 
 #### CHECK-OUT: 
 * sign up as a new user, 
@@ -472,7 +470,10 @@ by adding the following into the class .... end block
 ### EDIT: <i>db/migrate/xxxxxxx_devise_create_users.rb</i>
 #### add above the t.timestamps line:
 ```
-    t.references :tenant
+      # milia member_invitable
+      t.boolean    :skip_confirm_change_password, :default => false
+
+      t.references :tenant
 ```
 #### generate the tenant migration
 ```
@@ -514,11 +515,17 @@ then uncomment the first index line as follows:
 ### EDIT: <i>config/routes.rb</i>
 #### ADD the :controllers clause to the existing devise_for :users
 ```
+  as :user do   #   *MUST* come *BEFORE* devise's definitions (below)
+    match '/user/confirmation' => 'milia/confirmations#update', :via => :put, :as => :update_user_confirmation
+  end
+
   devise_for :users, :controllers => { 
     :registrations => "milia/registrations",
+    :confirmations => "milia/confirmations",
     :sessions => "milia/sessions", 
-    :confirmations => "milia/confirmations" 
+    :passwords => "milia/passwords", 
   }
+
 ```
 
 ### EDIT: <i>app/models/user.rb</i>
@@ -536,11 +543,11 @@ then uncomment the first index line as follows:
 ```
     acts_as_universal_and_determines_tenant
 
-  def self.create_new_tenant(params)
+  def self.create_new_tenant(tenant_params, coupon_params)
 
-    tenant = Tenant.new(:name => params[:tenant][:name])
+    tenant = Tenant.new(:name => tenant_params[:name])
 
-    if new_signups_not_permitted?(params)
+    if new_signups_not_permitted?(coupon_params)
 
       raise ::Milia::Control::MaxTenantExceeded, "Sorry, new accounts not permitted at this time" 
 
@@ -632,4 +639,5 @@ To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia
 * click sign up to sign up a new account
 * get confirmation email (or view in log)
 * activate the new account, sign in, sign out, etc.
-* AFTER signing in, click invite member to invite another member to the organization (coming real soon to the instructions!)
+
+## STEP 6 - adding a tenanted members table, then inviting a member
