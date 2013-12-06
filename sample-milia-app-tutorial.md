@@ -5,7 +5,7 @@
  There's enough brief comments for anyone to follow step-by-step.
  It is based on my dev environment which is Ubuntu 13.10 on a PC. YMMV.
 
-_This tutorial is based on milia version v1.0.0-beta-1 (latest is beta-2), so you _
+_This tutorial is based on milia version v1.0.0-beta-2 (latest is beta-2), so you _
 _probably should also reference the current doc/sample.sh (my running notes when_
 _testing the sample-milia-app) for any changes or latest info!_
 
@@ -641,3 +641,176 @@ To do that, copy <i>doc/milia-initializer.rb</i> to <i>config/initializers/milia
 * activate the new account, sign in, sign out, etc.
 
 ## STEP 6 - adding a tenanted members table, then inviting a member
+# remove any users, and tenants created above in STEP 5
+# start the rails console
+  $ rail c
+    > User.all.each{|x| x.destroy}
+    > Tenant.all.each{|x| x.destroy}
+    > exit
+
+
+  $ rails g resource member tenant:references user:references first_name:string last_name:string favorite_color:string
+
+# ADD to app/models/tenant.rb
+  has_many :members, dependent: :destroy
+
+# EDIT self.tenant_signup method
+  # ------------------------------------------------------------------------
+    def self.tenant_signup(user, tenant, other = nil)
+      #  StartupJob.queue_startup( tenant, user, other )
+      # any special seeding required for a new organizational tenant
+
+      Member.create_org_admin(user)
+    end
+
+
+# EDIT app/models/user.rb >>>>>>>>>>>>>>>>>>>>
+# ADD
+    has_one :member, :dependent => :destroy
+#<<<< EDIT <<<<<<<<<<<<<<<<<
+
+
+
+# EDIT app/models/member.rb
+# REMOVE belongs_to :tenant
+# ADD
+  acts_as_tenant
+
+  DEFAULT_ADMIN = {
+    first_name: "Admin",
+    last_name:  "Please edit me",
+    favorite_color: "blue"
+  }
+
+  def self.create_new_member(user, params)
+    # add any other initialization for a new member
+    return user.create_member( params )
+  end
+
+  def self.create_org_admin(user)
+    new_member = create_new_member(user, DEFAULT_ADMIN)
+    unless new_member.errors.empty?
+      raise ArgumentError, new_member.errors.full_messages.uniq.join(", ")
+    end
+
+    return new_member
+      
+  end
+
+
+# EDIT:  app/views/members/new.html.haml >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+%h1 Simple Milia App
+.block#block-signup
+  %h2 Invite a new member into #{@org_name}
+  .content.login
+    .flash
+      - flash.each do |type, message|
+        %div{ :class => "message #{type}" }
+          %p= message
+    - flash.clear  # clear contents so we won't see it again
+
+    = form_for(@member, :html => { :class => "form login" }) do |f|
+      - unless @member.errors.empty? && @user.errors.empty?
+        #errorExplanation.group
+          %ul
+            = @member.errors.full_messages.uniq.inject(''){|str, msg| (str << "<li> #{msg}") }.html_safe
+            = @user.errors.full_messages.uniq.inject(''){|str, msg| (str << "<li> #{msg}") }.html_safe
+
+      = fields_for( :user ) do |w|
+        .group
+          = w.label :email, :class => "label "
+          = w.text_field :email, :class => "text_field"
+          %span.description Ex. test@example.com; must be unique
+
+      .group
+        = f.label :first_name, :class => "label "
+        = f.text_field :first_name, :class => "text_field"
+
+      .group
+        = f.label :last_name, :class => "label "
+        = f.text_field :last_name, :class => "text_field"
+
+      .group
+        = f.label :favorite_color, :class => "label "
+        = f.text_field :favorite_color, :class => "text_field"
+        %span.description What is your favorite color?
+
+      .group.navform.wat-cf
+        %button.button{ :type => "submit" }
+          = image_tag "web-app-theme/icons/key.png"
+          Create user and invite
+#<<<< ADD  <<<<<<<<<<<<<<<<<
+#<<<< EDIT <<<<<<<<<<<<<<<<<
+
+# EDIT app/controllers/application_controller.rb
+# ADD:
+  before_action  :prep_org_name
+
+private
+
+# org_name will be passed to layout & view
+  def prep_org_name()
+    @org_name = ( user_signed_in?  ?
+      Tenant.current_tenant.name  :
+      "Simple Milia App"
+    )
+
+  end
+
+# EDIT app/views/layouts/application.rb >>>>>>>>>>>>>>>>>>>>
+# the following is not a requirement, but serves to show
+# how to handle tenanted sign ins and welcome pages
+# replaces the two instances of "Simple Milia App" with 
+# (everything bewtween the quotes but not including the quotes):
+# "= @org_name", make the results look like the two lines below
+
+  %title= @org_name
+
+  = link_to @org_name, "/"
+
+# make changes to layout for invite member; change the portion 
+# with the "sign_up" link to look like the following:
+              %li
+                - if user_signed_in?
+                  = link_to t("web-app-theme.invite", :default => "Invite member"), new_member_path
+                - else
+                  = link_to( t("web-app-theme.signup", :default => "Sign up"), new_user_registration_path )
+
+#<<<< EDIT <<<<<<<<<<<<<<<<<
+
+# EDIT: app/controllers/members_controller.rb >>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+# ADD after the class line: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+  layout  "sign", :only => [:new, :edit, :create]
+
+  def new()
+    @member = Member.new()
+    @user   = User.new()
+  end
+
+  def create()
+    @user   = User.new( user_params )
+
+    # ok to create user, member
+    if @user.save_and_invite_member() && @user.create_member( member_params )
+      flash[:notice] = "New member added and invitation email sent to #{@user.email}."
+      redirect_to root_path
+    else
+      flash[:error] = "errors occurred!"
+      @member = Member.new( member_params ) # only used if need to revisit form
+      render :new
+    end
+
+  end
+
+
+  private
+
+  def member_params()
+    params.require(:member).permit(:first_name, :last_name, :favorite_color)
+  end
+
+  def user_params()
+    params.require(:user).permit(:email, :password, :password_confirmation)
+  end
