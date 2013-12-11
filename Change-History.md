@@ -1,4 +1,4 @@
-### milia 1.0.0 (beta 2) 11-Dec-2013
+### milia 1.0.0 (beta 3) 11-Dec-2013
 access this on branch: v1.0.0-beta-3 
 
 * automatic generator now installs both devise and milia
