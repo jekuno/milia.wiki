@@ -1,6 +1,10 @@
-## HOW TO Create a working application: <i>sample-milia-app</i> 
-### using rails, devise, & milia 
+## Manually setting up a multi-tenanting app
+### milia v1.0.0-beta-3 and higher releases now rely on generators to do all of this
+I'm leaving this tutorial here for historic reference purposes; but for most applications,
+you should rely on the generators to automatically set up devise and an integrated milia. If you 
+ever wonder why something was done, however, this document should help answer your questions.
 
+### using rails, devise, & milia 
  This tutorial is a capture of everything I did to create a sample app for milia.
  There's enough brief comments for anyone to follow step-by-step.
  It is based on my dev environment which is Ubuntu 13.10 on a PC. YMMV.
