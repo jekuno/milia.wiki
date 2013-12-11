@@ -1,4 +1,12 @@
-### milia 1.0.0 (beta) 21-Nov-2013
+### milia 1.0.0 (beta 2) 11-Dec-2013
+access this on branch: v1.0.0-beta-3 
+
+* automatic generator now installs both devise and milia
+* integrates milia and devise together
+* includes invite_member ability
+* obsoletes all older versions and methods
+
+### milia 1.0.0 (beta 1) 21-Nov-2013
 access this on branch: v1.0.0-beta-1 
 
 * updated to Rails 4.0.1
